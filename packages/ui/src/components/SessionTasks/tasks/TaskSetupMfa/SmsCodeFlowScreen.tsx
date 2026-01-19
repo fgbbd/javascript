@@ -333,26 +333,18 @@ const SmsCodeScreen = (props: SmsCodeScreenProps) => {
   );
 };
 
-export const SmsCodeFlow = () => {
-  const clerk = useClerk();
-  const { session } = useSession();
+type SmsCodeFlowProps = {
+  onSuccess: () => void;
+};
+
+export const SmsCodeFlow = (props: SmsCodeFlowProps) => {
+  const { onSuccess } = props;
   const { user } = useUser();
   const { navigate } = useRouter();
-  const { redirectUrlComplete } = useTaskSetupMfaContext();
-  const { navigateOnSetActive } = useSessionTasksContext();
 
   const ref = useRef<PhoneNumberResource>();
   const availablePhones = user?.phoneNumbers.filter(p => !p.reservedForSecondFactor) || [];
   const wizard = useWizard({ defaultStep: availablePhones.length > 0 ? 2 : 0 });
-
-  const handleSuccess = () => {
-    void clerk.setActive({
-      session: session?.id,
-      navigate: async ({ session }) => {
-        await navigateOnSetActive?.({ session, redirectUrlComplete });
-      },
-    });
-  };
 
   const handleReset = () => {
     void navigate(`../`);
@@ -392,7 +384,7 @@ export const SmsCodeFlow = () => {
         {/* Step 3: Success with backup codes */}
         <SuccessScreen
           resourceRef={ref}
-          onFinish={handleSuccess}
+          onFinish={onSuccess}
         />
       </Wizard>
       <Card.Footer>

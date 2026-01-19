@@ -32,7 +32,7 @@ export const FormContainer = (props: PageProps) => {
   return (
     <Col
       elementDescriptor={descriptors.formContainer}
-      gap={4}
+      gap={8}
       {...rest}
       sx={[sx]}
     >

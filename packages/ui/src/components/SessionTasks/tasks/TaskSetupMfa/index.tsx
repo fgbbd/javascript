@@ -1,19 +1,21 @@
-import { useSession, useUser } from '@clerk/shared/react';
+import { useClerk, useSession, useUser } from '@clerk/shared/react';
 import { useEffect, useMemo } from 'react';
 
-import { useSessionTasksContext } from '@/contexts/components/SessionTasks';
+import { useSessionTasksContext, useTaskSetupMfaContext } from '@/contexts/components/SessionTasks';
 import { Flow } from '@/customizables';
-import { Route, Switch } from '@/router';
+import { Route, Switch, useRouter } from '@/router';
 import { useEnvironment, withCoreSessionSwitchGuard } from '@/ui/contexts';
 import { withCardStateProvider } from '@/ui/elements/contexts';
 import { getSecondFactorsAvailableToAdd } from '@/ui/utils/mfa';
 
 import { MFA_METHODS_TO_ROUTES_PATH } from './constants';
-import { MfaFormForSessionTasks } from './MethodSelectionScreen';
 import { SetupMfaStartScreen } from './SetupMfaStartScreen';
-import { SmsCodeFlow } from './SmsCodeFlow';
+import { SmsCodeFlow } from './SmsCodeFlowScreen';
+import { TOTPCodeFlow } from './TOTPCodeFlowScreen';
+import type { VerificationStrategy } from '@clerk/shared/types';
 
 const TaskSetupMfaInternal = () => {
+  const clerk = useClerk();
   const { user } = useUser();
   const { session } = useSession();
   const {
@@ -25,6 +27,20 @@ const TaskSetupMfaInternal = () => {
     () => (user ? getSecondFactorsAvailableToAdd(attributes, user) : []),
     [attributes, user],
   );
+  const { navigate } = useRouter();
+  const { redirectUrlComplete } = useTaskSetupMfaContext();
+  const { navigateOnSetActive } = useSessionTasksContext();
+
+  const handleSuccess = () => {
+    void clerk.setActive({
+      session: session?.id,
+      navigate: async ({ session }) => {
+        await navigateOnSetActive?.({ session, redirectUrlComplete });
+
+        ctx.shouldAutoNavigateAway.current = true;
+      },
+    });
+  };
 
   // Making sure we don't auto navigate away from the setup MFA task even if the current task is not `setup-mfa`.
   // This is to prevent the user from being redirected to the home page after setting up MFA
@@ -40,18 +56,20 @@ const TaskSetupMfaInternal = () => {
     <Flow.Root flow='taskSetupMfa'>
       <Switch>
         <Route index>
-          <SetupMfaStartScreen availableMethods={secondFactorsAvailableToAdd} />
+          <Flow.Part part='methodSelection'>
+            <SetupMfaStartScreen availableMethods={secondFactorsAvailableToAdd} />
+          </Flow.Part>
         </Route>
-        {secondFactorsAvailableToAdd.map(method => (
-          <Route
-            key={method}
-            path={MFA_METHODS_TO_ROUTES_PATH[method]}
-          >
-            <Flow.Part part='setupMfa'>
-              {method === 'phone_code' ? <SmsCodeFlow /> : <MfaFormForSessionTasks verificationStrategy={method} />}
-            </Flow.Part>
-          </Route>
-        ))}
+        <Route path='phone-code'>
+          <Flow.Part part='setupMfa'>
+            <SmsCodeFlow onSuccess={handleSuccess} />
+          </Flow.Part>
+        </Route>
+        <Route path='totp'>
+          <Flow.Part part='setupMfa'>
+            <TOTPCodeFlow onSuccess={handleSuccess} />
+          </Flow.Part>
+        </Route>
       </Switch>
     </Flow.Root>
   );
