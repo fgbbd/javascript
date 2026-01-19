@@ -1341,6 +1341,23 @@ export type __internal_LocalizationResource = {
       subtitle: LocalizationValue;
       addPhoneNumber: LocalizationValue;
       cancel: LocalizationValue;
+      verifyPhone: {
+        title: LocalizationValue;
+        subtitle: LocalizationValue;
+        formTitle: LocalizationValue;
+        resendButton: LocalizationValue;
+        formButtonPrimary: LocalizationValue;
+      };
+      addPhone: {
+        infoText: LocalizationValue;
+        formButtonPrimary: LocalizationValue;
+      };
+      success: {
+        title: LocalizationValue;
+        message1: LocalizationValue;
+        message2: LocalizationValue;
+        finishButton: LocalizationValue;
+      };
     };
     signOut: {
       actionText: LocalizationValue<'identifier'>;

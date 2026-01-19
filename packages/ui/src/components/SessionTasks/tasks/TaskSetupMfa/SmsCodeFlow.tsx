@@ -6,20 +6,23 @@ import { useWizard, Wizard } from '@/common';
 import { MfaBackupCodeList } from '@/components/UserProfile/MfaBackupCodeList';
 import { useEnvironment } from '@/contexts';
 import { useSessionTasksContext, useTaskSetupMfaContext } from '@/contexts/components/SessionTasks';
-import { useFieldOTP } from '@/elements/CodeControl';
+import { Action, Actions } from '@/elements/Actions';
 import { useCardState } from '@/elements/contexts';
 import { Form } from '@/elements/Form';
 import { FormButtonContainer } from '@/elements/FormButtons';
+import { PreviewButton } from '@/elements/PreviewButton';
+import { Add } from '@/icons';
 import { useRouter } from '@/router';
-import { Button, descriptors, localizationKeys } from '@/ui/customizables';
+import { Button, Col, Flex, Flow, localizationKeys, Text } from '@/ui/customizables';
 import { Card } from '@/ui/elements/Card';
 import { Header } from '@/ui/elements/Header';
 import { SuccessPage } from '@/ui/elements/SuccessPage';
 import { handleError } from '@/ui/utils/errorHandler';
+import { getFlagEmojiFromCountryIso, parsePhoneString, stringToFormattedPhoneString } from '@/ui/utils/phoneUtils';
 import { useFormControl } from '@/ui/utils/useFormControl';
 
 import { SharedFooterActionForSignOut } from './shared';
-import { SmsCodeScreen } from './SmsCodeScreen';
+import { VerificationCodeContent, type VerificationCodeCardProps } from '@/elements/VerificationCodeCard';
 
 type MFAVerifyPhoneForSessionTasksProps = {
   resourceRef: React.MutableRefObject<PhoneNumberResource | undefined>;
@@ -50,60 +53,34 @@ const MFAVerifyPhoneForSessionTasks = (props: MFAVerifyPhoneForSessionTasksProps
     }
   };
 
-  const otp = useFieldOTP({
-    onCodeEntryFinished: (code, resolve, reject) => {
-      resourceRef.current
-        ?.attemptVerification({ code: code })
-        .then(() => resolve())
-        .catch(reject);
-    },
-    onResendCodeClicked: () => void prepare(),
-    onResolve: enableMfa,
-  });
-
   React.useEffect(() => {
     void prepare();
   }, []);
 
+  const action: VerificationCodeCardProps['onCodeEntryFinishedAction'] = (code, resolve, reject) => {
+    void resourceRef.current
+      ?.attemptVerification({ code: code })
+      .then(async () => {
+        await resolve();
+        enableMfa();
+      })
+      .catch(reject);
+  };
+
   return (
     <Card.Content>
-      <Header.Root showLogo>
-        <Header.Title localizationKey={localizationKeys('userProfile.mfaPhoneCodePage.title')} />
-        <Header.Subtitle
-          localizationKey={localizationKeys('userProfile.phoneNumberPage.verifySubtitle', {
-            identifier: resourceRef.current?.phoneNumber || '',
-          })}
-        />
-      </Header.Root>
-      <Card.Alert>{card.error}</Card.Alert>
-      <Form.OTPInput
-        {...otp}
-        label={localizationKeys('userProfile.emailAddressPage.emailCode.formTitle')}
-        description={localizationKeys('userProfile.emailAddressPage.emailCode.formSubtitle', {
-          identifier: resourceRef.current?.phoneNumber || '',
-        })}
-        resendButton={localizationKeys('userProfile.emailAddressPage.emailCode.resendButton')}
+      <VerificationCodeContent
+        cardTitle={localizationKeys('taskSetupMfa.smsCode.verifyPhone.title')}
+        cardSubtitle={localizationKeys('taskSetupMfa.smsCode.verifyPhone.subtitle')}
+        safeIdentifier={resourceRef.current?.phoneNumber || ''}
+        inputLabel={localizationKeys('taskSetupMfa.smsCode.verifyPhone.formTitle')}
+        resendButton={localizationKeys('taskSetupMfa.smsCode.verifyPhone.resendButton')}
+        onCodeEntryFinishedAction={action}
+        onResendCodeClicked={prepare}
+        onIdentityPreviewEditClicked={() => onReset()}
+        onBackLinkClicked={() => onReset()}
+        backLinkLabel={localizationKeys('taskSetupMfa.smsCode.cancel')}
       />
-      <FormButtonContainer
-        sx={theme => ({
-          flexDirection: 'column',
-          gap: theme.space.$2,
-        })}
-      >
-        <Button
-          isLoading={otp.isLoading}
-          localizationKey={localizationKeys('formButtonPrimary__verify')}
-          elementDescriptor={descriptors.formButtonPrimary}
-          onClick={otp.onFakeContinue}
-        />
-        <Button
-          variant='ghost'
-          isDisabled={otp.isLoading}
-          localizationKey={localizationKeys('userProfile.formButtonReset')}
-          elementDescriptor={descriptors.formButtonReset}
-          onClick={onReset}
-        />
-      </FormButtonContainer>
     </Card.Content>
   );
 };
@@ -116,7 +93,7 @@ type AddPhoneForSessionTasksProps = {
 };
 
 const AddPhoneForSessionTasks = (props: AddPhoneForSessionTasksProps) => {
-  const { resourceRef, onSuccess, onReset, onUseExistingNumberClick } = props;
+  const { resourceRef, onSuccess, onReset } = props;
   const card = useCardState();
   const { user } = useUser();
   const createPhoneNumber = useReverification(
@@ -130,26 +107,28 @@ const AddPhoneForSessionTasks = (props: AddPhoneForSessionTasksProps) => {
   });
 
   const canSubmit = phoneField.value.length > 1 && user?.username !== phoneField.value;
-  const hasExistingNumber = !!user?.phoneNumbers?.length;
 
   const addPhone = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
       return;
     }
-    return createPhoneNumber(user, { phoneNumber: phoneField.value })
-      .then(res => {
+    card.runAsync(async () => {
+      try {
+        const res = await createPhoneNumber(user, { phoneNumber: phoneField.value });
         resourceRef.current = res;
         onSuccess();
-      })
-      .catch(e => handleError(e, [phoneField], card.setError));
+      } catch (e) {
+        handleError(e as Error, [phoneField], card.setError);
+      }
+    });
   };
 
   return (
     <Card.Content>
       <Header.Root showLogo>
-        <Header.Title localizationKey={localizationKeys('userProfile.phoneNumberPage.title')} />
-        <Header.Subtitle localizationKey={localizationKeys('userProfile.phoneNumberPage.infoText')} />
+        <Header.Title localizationKey={localizationKeys('taskSetupMfa.smsCode.addPhoneNumber')} />
+        <Header.Subtitle localizationKey={localizationKeys('taskSetupMfa.smsCode.addPhone.infoText')} />
       </Header.Root>
       <Card.Alert>{card.error}</Card.Alert>
       <Form.Root onSubmit={e => void addPhone(e)}>
@@ -162,16 +141,16 @@ const AddPhoneForSessionTasks = (props: AddPhoneForSessionTasksProps) => {
         <FormButtonContainer
           sx={theme => ({
             flexDirection: 'column',
-            gap: theme.space.$2,
+            gap: theme.space.$4,
           })}
         >
           <Form.SubmitButton
             hasArrow
             isDisabled={!canSubmit}
-            localizationKey={localizationKeys('userProfile.formButtonPrimary__add')}
+            localizationKey={localizationKeys('taskSetupMfa.smsCode.addPhone.formButtonPrimary')}
           />
           <Form.ResetButton
-            localizationKey={localizationKeys('userProfile.formButtonReset')}
+            localizationKey={localizationKeys('taskSetupMfa.smsCode.cancel')}
             onClick={onReset}
           />
         </FormButtonContainer>
@@ -191,17 +170,16 @@ const SuccessScreen = (props: SuccessScreenProps) => {
   return (
     <Card.Content>
       <SuccessPage
-        title={localizationKeys('userProfile.mfaPhoneCodePage.successTitle')}
-        text={
-          resourceRef.current?.backupCodes && resourceRef.current?.backupCodes.length > 0
-            ? [
-                localizationKeys('userProfile.mfaPhoneCodePage.successMessage1'),
-                localizationKeys('userProfile.mfaPhoneCodePage.successMessage2'),
-              ]
-            : [localizationKeys('userProfile.mfaPhoneCodePage.successMessage1')]
-        }
+        title={localizationKeys('taskSetupMfa.smsCode.success.title')}
+        subtitle={localizationKeys('taskSetupMfa.smsCode.success.message1')}
         onFinish={onFinish}
-        contents={<MfaBackupCodeList backupCodes={resourceRef.current?.backupCodes} />}
+        contents={
+          <MfaBackupCodeList
+            backupCodes={resourceRef.current?.backupCodes}
+            subtitle={localizationKeys('taskSetupMfa.smsCode.success.message2')}
+          />
+        }
+        finishLabel={localizationKeys('taskSetupMfa.smsCode.success.finishButton')}
         finishButtonProps={{
           block: true,
           hasArrow: true,
@@ -211,17 +189,161 @@ const SuccessScreen = (props: SuccessScreenProps) => {
   );
 };
 
+type PhoneItemProps = {
+  phone: PhoneNumberResource;
+  onSuccess: () => void;
+  onUnverifiedPhoneClick: (phone: PhoneNumberResource) => void;
+  resourceRef: React.MutableRefObject<PhoneNumberResource | undefined>;
+};
+
+const PhoneItem = ({ phone, onSuccess, onUnverifiedPhoneClick, resourceRef }: PhoneItemProps) => {
+  const card = useCardState();
+  const setReservedForSecondFactor = useReverification(() => phone.setReservedForSecondFactor({ reserved: true }));
+
+  const { iso } = parsePhoneString(phone.phoneNumber);
+  const flag = getFlagEmojiFromCountryIso(iso);
+  const formattedPhone = stringToFormattedPhoneString(phone.phoneNumber);
+
+  const handleSelect = async () => {
+    if (phone.verification.status !== 'verified') {
+      return onUnverifiedPhoneClick(phone);
+    }
+
+    card.setLoading(phone.id);
+    try {
+      await setReservedForSecondFactor();
+      resourceRef.current = phone;
+      onSuccess();
+    } catch (err) {
+      handleError(err as Error, [], card.setError);
+    } finally {
+      card.setIdle();
+    }
+  };
+
+  return (
+    <PreviewButton
+      isLoading={card.loadingMetadata === phone.id}
+      hoverAsFocus
+      block
+      sx={t => ({
+        padding: `${t.space.$4} ${t.space.$6}`,
+      })}
+      onClick={() => void handleSelect()}
+    >
+      <Flex sx={t => ({ gap: t.space.$4, alignItems: 'center' })}>
+        <Text sx={t => ({ fontSize: t.fontSizes.$lg })}>{flag}</Text>
+        <Text variant='buttonLarge'>{formattedPhone}</Text>
+      </Flex>
+    </PreviewButton>
+  );
+};
+
+type SmsCodeScreenProps = {
+  onSuccess: () => void;
+  onReset: () => void;
+  onAddPhoneClick: () => void;
+  onUnverifiedPhoneClick: (phone: PhoneNumberResource) => void;
+  resourceRef: React.MutableRefObject<PhoneNumberResource | undefined>;
+  availablePhones: PhoneNumberResource[];
+};
+
+const SmsCodeScreen = (props: SmsCodeScreenProps) => {
+  const { onSuccess, onReset, onAddPhoneClick, onUnverifiedPhoneClick, resourceRef } = props;
+  const { user } = useUser();
+  const card = useCardState();
+
+  if (!user) {
+    return null;
+  }
+
+  const availablePhones = user.phoneNumbers.filter(p => !p.reservedForSecondFactor);
+
+  return (
+    <Flow.Part part='phoneCode'>
+      <Card.Content sx={t => ({ padding: t.space.$none })}>
+        <Header.Root
+          showLogo
+          sx={t => ({
+            paddingTop: t.space.$8,
+            paddingLeft: t.space.$8,
+            paddingRight: t.space.$8,
+          })}
+        >
+          <Header.Title localizationKey={localizationKeys('taskSetupMfa.smsCode.title')} />
+          <Header.Subtitle localizationKey={localizationKeys('taskSetupMfa.smsCode.subtitle')} />
+        </Header.Root>
+        <Card.Alert>{card.error}</Card.Alert>
+        <Col>
+          <Actions
+            role='menu'
+            sx={t => ({
+              borderTopWidth: t.borderWidths.$normal,
+              borderTopStyle: t.borderStyles.$solid,
+              borderTopColor: t.colors.$borderAlpha100,
+            })}
+          >
+            {availablePhones?.map(phone => (
+              <PhoneItem
+                key={phone.id}
+                phone={phone}
+                onSuccess={onSuccess}
+                onUnverifiedPhoneClick={onUnverifiedPhoneClick}
+                resourceRef={resourceRef}
+              />
+            ))}
+            <Action
+              hoverAsFocus
+              label={localizationKeys('taskSetupMfa.smsCode.addPhoneNumber')}
+              block
+              onClick={onAddPhoneClick}
+              icon={Add}
+              sx={t => ({
+                borderTopWidth: t.borderWidths.$normal,
+                borderTopStyle: t.borderStyles.$solid,
+                borderTopColor: t.colors.$borderAlpha100,
+                padding: `${t.space.$4} ${t.space.$4}`,
+                gap: t.space.$2,
+              })}
+              iconSx={t => ({
+                width: t.sizes.$8,
+                height: t.sizes.$6,
+              })}
+            ></Action>
+          </Actions>
+          <Flex
+            justify='center'
+            sx={t => ({
+              borderTopWidth: t.borderWidths.$normal,
+              borderTopStyle: t.borderStyles.$solid,
+              borderTopColor: t.colors.$borderAlpha100,
+              padding: t.space.$4,
+            })}
+          >
+            <Button
+              variant='ghost'
+              onClick={onReset}
+              block
+              localizationKey={localizationKeys('taskSetupMfa.smsCode.cancel')}
+            />
+          </Flex>
+        </Col>
+      </Card.Content>
+    </Flow.Part>
+  );
+};
+
 export const SmsCodeFlow = () => {
   const clerk = useClerk();
   const { session } = useSession();
+  const { user } = useUser();
   const { navigate } = useRouter();
   const { redirectUrlComplete } = useTaskSetupMfaContext();
   const { navigateOnSetActive } = useSessionTasksContext();
 
   const ref = useRef<PhoneNumberResource>();
-  const wizard = useWizard({ defaultStep: 2 });
-
-  const isInstanceWithBackupCodes = useEnvironment().userSettings.attributes.backup_code?.enabled;
+  const availablePhones = user?.phoneNumbers.filter(p => !p.reservedForSecondFactor) || [];
+  const wizard = useWizard({ defaultStep: availablePhones.length > 0 ? 2 : 0 });
 
   const handleSuccess = () => {
     void clerk.setActive({
@@ -238,23 +360,27 @@ export const SmsCodeFlow = () => {
 
   return (
     <Card.Root>
-      <Wizard {...wizard.props}>
-        {/* Step 0: Add new phone */}
+      <Wizard
+        {...wizard.props}
+        animate={false}
+      >
+        {/* Step 0: Add new phone (default if no available phones) */}
         <AddPhoneForSessionTasks
           resourceRef={ref}
           onSuccess={wizard.nextStep}
           onUseExistingNumberClick={() => wizard.goToStep(2)}
-          onReset={handleReset}
+          onReset={() => (availablePhones.length > 0 ? wizard.goToStep(2) : handleReset())}
         />
         {/* Step 1: Verify phone */}
         <MFAVerifyPhoneForSessionTasks
           resourceRef={ref}
-          onSuccess={() => (isInstanceWithBackupCodes ? wizard.goToStep(3) : handleSuccess())}
+          onSuccess={() => wizard.goToStep(3)}
           onReset={() => wizard.goToStep(2)}
         />
-        {/* Step 2: Phone selection (default) */}
+        {/* Step 2: Phone selection (default if available phones) */}
         <SmsCodeScreen
-          onSuccess={isInstanceWithBackupCodes ? wizard.nextStep : handleSuccess}
+          availablePhones={availablePhones}
+          onSuccess={wizard.nextStep}
           onReset={handleReset}
           onAddPhoneClick={() => wizard.goToStep(0)}
           onUnverifiedPhoneClick={(phone: PhoneNumberResource) => {
@@ -264,12 +390,10 @@ export const SmsCodeFlow = () => {
           resourceRef={ref}
         />
         {/* Step 3: Success with backup codes */}
-        {isInstanceWithBackupCodes && (
-          <SuccessScreen
-            resourceRef={ref}
-            onFinish={handleSuccess}
-          />
-        )}
+        <SuccessScreen
+          resourceRef={ref}
+          onFinish={handleSuccess}
+        />
       </Wizard>
       <Card.Footer>
         <SharedFooterActionForSignOut />

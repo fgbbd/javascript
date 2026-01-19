@@ -912,6 +912,26 @@ export const enUS: LocalizationResource = {
       subtitle: 'Choose phone number you want to use for SMS code two-step verification',
       addPhoneNumber: 'Add phone number',
       cancel: 'Cancel',
+      verifyPhone: {
+        title: 'Verify your phone number',
+        subtitle: 'Enter the verification code sent to',
+        formTitle: 'Verification code',
+        resendButton: "Didn't receive a code? Resend",
+        formButtonPrimary: 'Continue',
+      },
+      addPhone: {
+        infoText:
+          'A text message containing a verification code will be sent to this phone number. Message and data rates may apply.',
+        formButtonPrimary: 'Continue',
+      },
+      success: {
+        title: 'SMS code verification enabled',
+        message1:
+          'Two-step verification is now enabled. When signing in, you will need to enter a verification code sent to this phone number as an additional step.',
+        message2:
+          'Save these backup codes and store them somewhere safe. If you lose access to your authentication device, you can use backup codes to sign in.',
+        finishButton: 'Continue',
+      },
     },
     signOut: {
       actionText: 'Signed in as {{identifier}}',

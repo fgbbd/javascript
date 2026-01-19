@@ -11,6 +11,7 @@ import { Header } from './Header';
 
 type SuccessPageProps = Omit<PropsOfComponent<typeof Flex>, 'headerTitle' | 'title'> & {
   title?: LocalizationKey;
+  subtitle?: LocalizationKey;
   text?: LocalizationKey | LocalizationKey[];
   finishLabel?: LocalizationKey;
   contents?: React.ReactNode;
@@ -19,7 +20,7 @@ type SuccessPageProps = Omit<PropsOfComponent<typeof Flex>, 'headerTitle' | 'tit
 };
 
 export const SuccessPage = (props: SuccessPageProps) => {
-  const { text, title, finishLabel, onFinish, contents, finishButtonProps, ...rest } = props;
+  const { text, title, subtitle, finishLabel, onFinish, contents, finishButtonProps, ...rest } = props;
   const { navigateToFlowStart } = useNavigateToFlowStart();
 
   return (
@@ -28,10 +29,13 @@ export const SuccessPage = (props: SuccessPageProps) => {
       gap={4}
     >
       <Header.Root>
-        <Header.Title
-          localizationKey={title}
-          textVariant='subtitle'
-        />
+        {title && (
+          <Header.Title
+            localizationKey={title}
+            textVariant={subtitle ? undefined : 'subtitle'}
+          />
+        )}
+        {subtitle && <Header.Subtitle localizationKey={subtitle} />}
       </Header.Root>
       <Col gap={4}>
         {Array.isArray(text) ? (
