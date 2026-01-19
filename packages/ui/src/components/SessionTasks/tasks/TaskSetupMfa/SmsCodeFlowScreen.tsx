@@ -5,7 +5,7 @@ import React, { useRef } from 'react';
 import { useWizard, Wizard } from '@/common';
 import { MfaBackupCodeList } from '@/components/UserProfile/MfaBackupCodeList';
 import { useEnvironment } from '@/contexts';
-import { useSessionTasksContext, useTaskSetupMfaContext } from '@/contexts/components/SessionTasks';
+import { useSessionTasksContext, useTaskSetupMFAContext } from '@/contexts/components/SessionTasks';
 import { Action, Actions } from '@/elements/Actions';
 import { useCardState } from '@/elements/contexts';
 import { Form } from '@/elements/Form';

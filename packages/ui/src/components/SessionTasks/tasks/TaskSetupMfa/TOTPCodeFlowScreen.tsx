@@ -4,7 +4,7 @@ import React, { useRef } from 'react';
 
 import { QRCode, useWizard, Wizard } from '@/common';
 import { MfaBackupCodeList } from '@/components/UserProfile/MfaBackupCodeList';
-import { useSessionTasksContext, useTaskSetupMfaContext } from '@/contexts/components/SessionTasks';
+import { useSessionTasksContext, useTaskSetupMFAContext } from '@/contexts/components/SessionTasks';
 import { useRouter } from '@/router';
 import { Button, Col, descriptors, Flex, localizationKeys, Text } from '@/ui/customizables';
 import { Card } from '@/ui/elements/Card';

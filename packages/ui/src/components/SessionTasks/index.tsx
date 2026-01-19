@@ -12,7 +12,7 @@ import {
   SessionTasksContext,
   TaskChooseOrganizationContext,
   TaskResetPasswordContext,
-  TaskSetupMfaContext,
+  TaskSetupMFAContext,
   useSessionTasksContext,
 } from '../../contexts/components/SessionTasks';
 import { Route, Switch, useRouter } from '../../router';
@@ -108,11 +108,11 @@ function SessionTasksRoutes(): JSX.Element {
           </TaskResetPasswordContext.Provider>
         </Route>
         <Route path={INTERNAL_SESSION_TASK_ROUTE_BY_KEY['setup-mfa']}>
-          <TaskSetupMfaContext.Provider
+          <TaskSetupMFAContext.Provider
             value={{ componentName: 'TaskSetupMfa', redirectUrlComplete: ctx.redirectUrlComplete }}
           >
             <TaskSetupMfa />
-          </TaskSetupMfaContext.Provider>
+          </TaskSetupMFAContext.Provider>
         </Route>
         <Route index>
           <SessionTasksStart />

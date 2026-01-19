@@ -2,7 +2,7 @@ import { useClerk, useSession } from '@clerk/shared/react';
 import type { VerificationStrategy } from '@clerk/shared/types';
 
 import { MfaForm } from '@/components/UserProfile/MfaForm';
-import { useSessionTasksContext, useTaskSetupMfaContext } from '@/contexts/components/SessionTasks';
+import { useSessionTasksContext, useTaskSetupMFAContext } from '@/contexts/components/SessionTasks';
 import { Action } from '@/elements/Action';
 import { useRouter } from '@/router';
 import { Card } from '@/ui/elements/Card';
@@ -13,7 +13,7 @@ export function MfaFormForSessionTasks(props: { verificationStrategy: Verificati
   const clerk = useClerk();
   const { session } = useSession();
   const { navigate } = useRouter();
-  const { redirectUrlComplete } = useTaskSetupMfaContext();
+  const { redirectUrlComplete } = useTaskSetupMFAContext();
   const { navigateOnSetActive } = useSessionTasksContext();
 
   return (

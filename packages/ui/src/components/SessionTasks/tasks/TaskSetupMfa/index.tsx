@@ -1,7 +1,7 @@
 import { useClerk, useSession, useUser } from '@clerk/shared/react';
 import { useEffect, useMemo } from 'react';
 
-import { useSessionTasksContext, useTaskSetupMfaContext } from '@/contexts/components/SessionTasks';
+import { useSessionTasksContext, useTaskSetupMFAContext } from '@/contexts/components/SessionTasks';
 import { Flow } from '@/customizables';
 import { Route, Switch, useRouter } from '@/router';
 import { useEnvironment, withCoreSessionSwitchGuard } from '@/ui/contexts';
@@ -12,9 +12,8 @@ import { MFA_METHODS_TO_ROUTES_PATH } from './constants';
 import { SetupMfaStartScreen } from './SetupMfaStartScreen';
 import { SmsCodeFlow } from './SmsCodeFlowScreen';
 import { TOTPCodeFlow } from './TOTPCodeFlowScreen';
-import type { VerificationStrategy } from '@clerk/shared/types';
 
-const TaskSetupMfaInternal = () => {
+const TaskSetupMFAInternal = () => {
   const clerk = useClerk();
   const { user } = useUser();
   const { session } = useSession();
@@ -28,7 +27,7 @@ const TaskSetupMfaInternal = () => {
     [attributes, user],
   );
   const { navigate } = useRouter();
-  const { redirectUrlComplete } = useTaskSetupMfaContext();
+  const { redirectUrlComplete } = useTaskSetupMFAContext();
   const { navigateOnSetActive } = useSessionTasksContext();
 
   const handleSuccess = () => {
@@ -56,17 +55,17 @@ const TaskSetupMfaInternal = () => {
     <Flow.Root flow='taskSetupMfa'>
       <Switch>
         <Route index>
-          <Flow.Part part='methodSelection'>
+          <Flow.Part part='methodSelectionMFA'>
             <SetupMfaStartScreen availableMethods={secondFactorsAvailableToAdd} />
           </Flow.Part>
         </Route>
         <Route path='phone-code'>
-          <Flow.Part part='setupMfa'>
+          <Flow.Part part='phoneCode2Fa'>
             <SmsCodeFlow onSuccess={handleSuccess} />
           </Flow.Part>
         </Route>
         <Route path='totp'>
-          <Flow.Part part='setupMfa'>
+          <Flow.Part part='totp2Fa'>
             <TOTPCodeFlow onSuccess={handleSuccess} />
           </Flow.Part>
         </Route>
@@ -75,4 +74,4 @@ const TaskSetupMfaInternal = () => {
   );
 };
 
-export const TaskSetupMfa = withCoreSessionSwitchGuard(withCardStateProvider(TaskSetupMfaInternal));
+export const TaskSetupMfa = withCoreSessionSwitchGuard(withCardStateProvider(TaskSetupMFAInternal));

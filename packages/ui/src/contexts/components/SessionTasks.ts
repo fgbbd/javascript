@@ -4,7 +4,12 @@ import { createContext, useContext } from 'react';
 
 import { useRouter } from '@/ui/router';
 
-import type { SessionTasksCtx, TaskChooseOrganizationCtx, TaskResetPasswordCtx, TaskSetupMfaCtx } from '../../types';
+import type {
+  SessionTasksCtx,
+  TaskChooseOrganizationCtx,
+  TaskResetPasswordCtx,
+  TaskSetupMfaCtx as TaskSetupMFACtx,
+} from '../../types';
 
 export const SessionTasksContext = createContext<SessionTasksCtx | null>(null);
 
@@ -68,13 +73,13 @@ export const useTaskResetPasswordContext = (): TaskResetPasswordCtx => {
   return context;
 };
 
-export const TaskSetupMfaContext = createContext<TaskSetupMfaCtx | null>(null);
+export const TaskSetupMFAContext = createContext<TaskSetupMFACtx | null>(null);
 
-export const useTaskSetupMfaContext = (): TaskSetupMfaCtx => {
-  const context = useContext(TaskSetupMfaContext);
+export const useTaskSetupMFAContext = (): TaskSetupMFACtx => {
+  const context = useContext(TaskSetupMFAContext);
 
   if (context === null) {
-    throw new Error('Clerk: useTaskSetupMfaContext called outside of the mounted TaskSetupMfa component.');
+    throw new Error('Clerk: useTaskSetupMFAContext called outside of the mounted TaskSetupMFA component.');
   }
 
   return context;
