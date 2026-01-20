@@ -80,4 +80,4 @@ const TaskSetupMFAInternal = () => {
   );
 };
 
-export const TaskSetupMfa = withCoreSessionSwitchGuard(withCardStateProvider(TaskSetupMFAInternal));
+export const TaskSetupMFA = withCoreSessionSwitchGuard(withCardStateProvider(TaskSetupMFAInternal));

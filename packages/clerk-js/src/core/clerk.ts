@@ -111,7 +111,7 @@ import type {
   SignUpResource,
   TaskChooseOrganizationProps,
   TaskResetPasswordProps,
-  TaskSetupMfaProps,
+  TaskSetupMFAProps,
   TasksRedirectOptions,
   UnsubscribeCallback,
   UserAvatarProps,
@@ -1440,10 +1440,10 @@ export class Clerk implements ClerkInterface {
     void this.#clerkUi?.then(ui => ui.ensureMounted()).then(controls => controls.unmountComponent({ node }));
   };
 
-  public mountTaskSetupMfa = (node: HTMLDivElement, props?: TaskSetupMfaProps) => {
+  public mountTaskSetupMfa = (node: HTMLDivElement, props?: TaskSetupMFAProps) => {
     this.assertComponentsReady(this.#clerkUi);
 
-    const component = 'TaskSetupMfa';
+    const component = 'TaskSetupMFA';
     void this.#clerkUi
       .then(ui => ui.ensureMounted())
       .then(controls =>

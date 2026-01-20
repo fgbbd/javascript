@@ -20,7 +20,7 @@ import type {
   SignUpProps,
   TaskChooseOrganizationProps,
   TaskResetPasswordProps,
-  TaskSetupMfaProps,
+  TaskSetupMFAProps,
   UserAvatarProps,
   UserButtonProps,
   UserProfileProps,
@@ -65,7 +65,7 @@ export type AvailableComponentProps =
   | APIKeysProps
   | TaskChooseOrganizationProps
   | TaskResetPasswordProps
-  | TaskSetupMfaProps;
+  | TaskSetupMFAProps;
 
 type ComponentMode = 'modal' | 'mounted';
 type SignInMode = 'modal' | 'redirect';
@@ -160,8 +160,8 @@ export type TaskResetPasswordCtx = TaskResetPasswordProps & {
   componentName: 'TaskResetPassword';
 };
 
-export type TaskSetupMfaCtx = TaskSetupMfaProps & {
-  componentName: 'TaskSetupMfa';
+export type TaskSetupMFACtx = TaskSetupMFAProps & {
+  componentName: 'TaskSetupMFA';
 };
 
 export type OAuthConsentCtx = __internal_OAuthConsentProps & {
@@ -197,5 +197,5 @@ export type AvailableComponentCtx =
   | PlanDetailsCtx
   | TaskChooseOrganizationCtx
   | TaskResetPasswordCtx
-  | TaskSetupMfaCtx;
+  | TaskSetupMFACtx;
 export type AvailableComponentName = AvailableComponentCtx['componentName'];

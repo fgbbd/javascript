@@ -673,19 +673,19 @@ export interface Clerk {
   unmountTaskResetPassword: (targetNode: HTMLDivElement) => void;
 
   /**
-   * Mounts a TaskSetupMfa component at the target element.
+   * Mounts a TaskSetupMFA component at the target element.
    * This component allows users to set up multi-factor authentication.
    *
-   * @param targetNode - Target node to mount the TaskSetupMfa component.
+   * @param targetNode - Target node to mount the TaskSetupMFA component.
    * @param props - configuration parameters.
    */
-  mountTaskSetupMfa: (targetNode: HTMLDivElement, props?: TaskSetupMfaProps) => void;
+  mountTaskSetupMfa: (targetNode: HTMLDivElement, props?: TaskSetupMFAProps) => void;
 
   /**
-   * Unmount a TaskSetupMfa component from the target element.
+   * Unmount a TaskSetupMFA component from the target element.
    * If there is no component mounted at the target node, results in a noop.
    *
-   * @param targetNode - Target node to unmount the TaskSetupMfa component from.
+   * @param targetNode - Target node to unmount the TaskSetupMFA component from.
    */
   unmountTaskSetupMfa: (targetNode: HTMLDivElement) => void;
 
@@ -2301,7 +2301,7 @@ export type TaskResetPasswordProps = {
   appearance?: ClerkAppearanceTheme;
 };
 
-export type TaskSetupMfaProps = {
+export type TaskSetupMFAProps = {
   /**
    * Full URL or path to navigate to after successfully resolving all tasks
    */
