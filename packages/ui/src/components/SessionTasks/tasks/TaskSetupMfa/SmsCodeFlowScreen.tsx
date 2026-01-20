@@ -13,7 +13,7 @@ import { FormButtonContainer } from '@/elements/FormButtons';
 import { PreviewButton } from '@/elements/PreviewButton';
 import { Add } from '@/icons';
 import { useRouter } from '@/router';
-import { Button, Col, Flex, Flow, localizationKeys, Text } from '@/ui/customizables';
+import { Button, Col, descriptors, Flex, Flow, localizationKeys, Text } from '@/ui/customizables';
 import { Card } from '@/ui/elements/Card';
 import { Header } from '@/ui/elements/Header';
 import { SuccessPage } from '@/ui/elements/SuccessPage';
@@ -75,6 +75,7 @@ const MFAVerifyPhoneForSessionTasks = (props: MFAVerifyPhoneForSessionTasksProps
         safeIdentifier={resourceRef.current?.phoneNumber || ''}
         inputLabel={localizationKeys('taskSetupMfa.smsCode.verifyPhone.formTitle')}
         resendButton={localizationKeys('taskSetupMfa.smsCode.verifyPhone.resendButton')}
+        badgeText={localizationKeys('taskSetupMfa.badge')}
         onCodeEntryFinishedAction={action}
         onResendCodeClicked={prepare}
         onIdentityPreviewEditClicked={() => onReset()}
@@ -126,7 +127,7 @@ const AddPhoneForSessionTasks = (props: AddPhoneForSessionTasksProps) => {
 
   return (
     <Card.Content>
-      <Header.Root showLogo>
+      <Header.Root badgeText={localizationKeys('taskSetupMfa.badge')}>
         <Header.Title localizationKey={localizationKeys('taskSetupMfa.smsCode.addPhoneNumber')} />
         <Header.Subtitle localizationKey={localizationKeys('taskSetupMfa.smsCode.addPhone.infoText')} />
       </Header.Root>
@@ -172,6 +173,7 @@ const SuccessScreen = (props: SuccessScreenProps) => {
       <SuccessPage
         title={localizationKeys('taskSetupMfa.smsCode.success.title')}
         subtitle={localizationKeys('taskSetupMfa.smsCode.success.message1')}
+        headerBadgeText={localizationKeys('taskSetupMfa.badge')}
         onFinish={onFinish}
         contents={
           <MfaBackupCodeList
@@ -226,6 +228,7 @@ const PhoneItem = ({ phone, onSuccess, onUnverifiedPhoneClick, resourceRef }: Ph
       isLoading={card.loadingMetadata === phone.id}
       hoverAsFocus
       block
+      elementDescriptor={descriptors.taskSetupMfaPhoneSelectionItem}
       sx={t => ({
         padding: `${t.space.$4} ${t.space.$6}`,
       })}
@@ -264,6 +267,7 @@ const SmsCodeScreen = (props: SmsCodeScreenProps) => {
       <Card.Content sx={t => ({ padding: t.space.$none })}>
         <Header.Root
           showLogo
+          badgeText={localizationKeys('taskSetupMfa.badge')}
           sx={t => ({
             paddingTop: t.space.$8,
             paddingLeft: t.space.$8,
@@ -277,6 +281,7 @@ const SmsCodeScreen = (props: SmsCodeScreenProps) => {
         <Col>
           <Actions
             role='menu'
+            elementDescriptor={descriptors.taskSetupMfaPhoneSelectionItems}
             sx={t => ({
               borderTopWidth: t.borderWidths.$normal,
               borderTopStyle: t.borderStyles.$solid,
@@ -298,6 +303,7 @@ const SmsCodeScreen = (props: SmsCodeScreenProps) => {
               block
               onClick={onAddPhoneClick}
               icon={Add}
+              elementDescriptor={descriptors.taskSetupMfaPhoneSelectionAddPhoneAction}
               sx={t => ({
                 borderTopWidth: t.borderWidths.$normal,
                 borderTopStyle: t.borderStyles.$solid,
@@ -324,6 +330,7 @@ const SmsCodeScreen = (props: SmsCodeScreenProps) => {
               variant='ghost'
               onClick={onReset}
               block
+              elementDescriptor={descriptors.formButtonReset}
               localizationKey={localizationKeys('taskSetupMfa.smsCode.cancel')}
             />
           </Flex>

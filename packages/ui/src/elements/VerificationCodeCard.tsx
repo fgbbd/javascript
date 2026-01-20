@@ -20,6 +20,7 @@ export type VerificationCodeCardProps = {
   resendButton?: LocalizationKey;
   alternativeMethodsLabel?: LocalizationKey;
   profileImageUrl?: string;
+  badgeText?: LocalizationKey;
   onCodeEntryFinishedAction: (
     code: string,
     resolve: () => Promise<void>,
@@ -56,7 +57,7 @@ export const VerificationCodeContent = (props: PropsWithChildren<VerificationCod
   });
   return (
     <>
-      <Header.Root>
+      <Header.Root badgeText={props.badgeText}>
         <Header.Title localizationKey={props.cardTitle} />
         <Header.Subtitle localizationKey={props.cardSubtitle} />
         <IdentityPreview

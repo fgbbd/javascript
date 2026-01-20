@@ -15,12 +15,13 @@ type SuccessPageProps = Omit<PropsOfComponent<typeof Flex>, 'headerTitle' | 'tit
   text?: LocalizationKey | LocalizationKey[];
   finishLabel?: LocalizationKey;
   contents?: React.ReactNode;
+  headerBadgeText?: LocalizationKey;
   onFinish?: () => void;
   finishButtonProps?: PropsOfComponent<typeof Button>;
 };
 
 export const SuccessPage = (props: SuccessPageProps) => {
-  const { text, title, subtitle, finishLabel, onFinish, contents, finishButtonProps, ...rest } = props;
+  const { text, title, subtitle, finishLabel, onFinish, contents, finishButtonProps, headerBadgeText, ...rest } = props;
   const { navigateToFlowStart } = useNavigateToFlowStart();
 
   return (
@@ -28,7 +29,7 @@ export const SuccessPage = (props: SuccessPageProps) => {
       {...rest}
       gap={4}
     >
-      <Header.Root>
+      <Header.Root badgeText={headerBadgeText}>
         {title && (
           <Header.Title
             localizationKey={title}

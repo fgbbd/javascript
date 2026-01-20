@@ -4,7 +4,7 @@ import { Actions } from '@/elements/Actions';
 import { useCardState } from '@/elements/contexts';
 import { PreviewButton } from '@/elements/PreviewButton';
 import { AuthApp, Mobile } from '@/icons';
-import { Col, Flex, Icon, localizationKeys, Text } from '@/ui/customizables';
+import { Col, descriptors, Flex, Icon, localizationKeys, Text } from '@/ui/customizables';
 import { Card } from '@/ui/elements/Card';
 import { Header } from '@/ui/elements/Header';
 
@@ -49,58 +49,54 @@ export const SetupMfaStartScreen = (props: SetupMfaStartScreenProps) => {
           <Header.Subtitle localizationKey={localizationKeys('taskSetupMfa.start.subtitle')} />
         </Header.Root>
         <Card.Alert>{card.error}</Card.Alert>
-        {/* TODO: add element descriptor */}
-        <Col>
-          <Actions
-            role='menu'
-            sx={t => ({
-              borderTopWidth: t.borderWidths.$normal,
-              borderTopStyle: t.borderStyles.$solid,
-              borderTopColor: t.colors.$borderAlpha100,
-            })}
-          >
-            {availableMethods.map(method => {
-              const { icon, label } = getMethodIconAndLabel(method);
+        <Actions
+          role='menu'
+          elementDescriptor={descriptors.taskSetupMfaMethodSelectionItems}
+          sx={t => ({
+            borderTopWidth: t.borderWidths.$normal,
+            borderTopStyle: t.borderStyles.$solid,
+            borderTopColor: t.colors.$borderAlpha100,
+          })}
+        >
+          {availableMethods.map(method => {
+            const { icon, label } = getMethodIconAndLabel(method);
 
-              if (!icon || !label) {
-                return null;
-              }
+            if (!icon || !label) {
+              return null;
+            }
 
-              {
-                /* TODO: add element descriptor for the button */
-              }
-              return (
-                <PreviewButton
-                  hoverAsFocus
-                  block
-                  key={method}
-                  onClick={() => {
-                    goToStep(MFA_METHODS_TO_STEP[method]);
-                  }}
-                >
-                  <Flex sx={t => ({ gap: t.space.$2, alignItems: 'center' })}>
-                    <Flex
-                      sx={t => ({
-                        borderRadius: t.radii.$circle,
-                        borderWidth: t.borderWidths.$normal,
-                        borderStyle: t.borderStyles.$solid,
-                        borderColor: t.colors.$avatarBorder,
-                        padding: t.space.$2,
-                        backgroundColor: t.colors.$neutralAlpha50,
-                      })}
-                    >
-                      {icon}
-                    </Flex>
-                    <Text
-                      variant='buttonLarge'
-                      localizationKey={label}
-                    />
+            return (
+              <PreviewButton
+                elementDescriptor={descriptors.taskSetupMfaMethodSelectionItem}
+                hoverAsFocus
+                block
+                key={method}
+                onClick={() => {
+                  goToStep(MFA_METHODS_TO_STEP[method as keyof typeof MFA_METHODS_TO_STEP]);
+                }}
+              >
+                <Flex sx={t => ({ gap: t.space.$2, alignItems: 'center' })}>
+                  <Flex
+                    sx={t => ({
+                      borderRadius: t.radii.$circle,
+                      borderWidth: t.borderWidths.$normal,
+                      borderStyle: t.borderStyles.$solid,
+                      borderColor: t.colors.$avatarBorder,
+                      padding: t.space.$2,
+                      backgroundColor: t.colors.$neutralAlpha50,
+                    })}
+                  >
+                    {icon}
                   </Flex>
-                </PreviewButton>
-              );
-            })}
-          </Actions>
-        </Col>
+                  <Text
+                    variant='buttonLarge'
+                    localizationKey={label}
+                  />
+                </Flex>
+              </PreviewButton>
+            );
+          })}
+        </Actions>
       </Card.Content>
 
       <Card.Footer>

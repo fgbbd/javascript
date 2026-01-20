@@ -1,10 +1,9 @@
-import { useClerk, useReverification, useSession, useUser } from '@clerk/shared/react';
+import { useClerk, useReverification, useUser } from '@clerk/shared/react';
 import type { TOTPResource } from '@clerk/shared/types';
 import React, { useRef } from 'react';
 
 import { QRCode, useWizard, Wizard } from '@/common';
 import { MfaBackupCodeList } from '@/components/UserProfile/MfaBackupCodeList';
-import { useSessionTasksContext, useTaskSetupMFAContext } from '@/contexts/components/SessionTasks';
 import { useRouter } from '@/router';
 import { Button, Col, descriptors, Flex, localizationKeys, Text } from '@/ui/customizables';
 import { Card } from '@/ui/elements/Card';
@@ -18,7 +17,6 @@ import { FormButtonContainer } from '@/elements/FormButtons';
 import { handleError } from '@/utils/errorHandler';
 import { FullHeightLoader } from '@/elements/FullHeightLoader';
 import { ClipboardInput } from '@/elements/ClipboardInput';
-import { Header } from '@/elements/Header';
 import { isClerkRuntimeError } from '@clerk/shared/error';
 import { Check, ClipboardOutline } from '@/icons';
 
@@ -66,13 +64,14 @@ export const AddAuthenticatorApp = withCardStateProvider((props: AddAuthenticato
   return (
     <>
       <FormContainer
-        headerTitle={localizationKeys('userProfile.mfaTOTPPage.title')}
+        headerTitle={localizationKeys('taskSetupMfa.totpCode.title')}
         headerTitleTextVariant='h2'
         headerSubtitle={
           displayFormat == 'qr'
-            ? localizationKeys('userProfile.mfaTOTPPage.authenticatorApp.infoText__ableToScan')
-            : localizationKeys('userProfile.mfaTOTPPage.authenticatorApp.infoText__unableToScan')
+            ? localizationKeys('taskSetupMfa.totpCode.addAuthenticatorApp.infoText__ableToScan')
+            : localizationKeys('taskSetupMfa.totpCode.addAuthenticatorApp.infoText__unableToScan')
         }
+        badgeText={localizationKeys('taskSetupMfa.badge')}
       >
         {!totp && <FullHeightLoader />}
 
@@ -91,7 +90,7 @@ export const AddAuthenticatorApp = withCardStateProvider((props: AddAuthenticato
                   <Text
                     colorScheme='secondary'
                     localizationKey={localizationKeys(
-                      'userProfile.mfaTOTPPage.authenticatorApp.inputLabel__unableToScan1',
+                      'taskSetupMfa.totpCode.addAuthenticatorApp.inputLabel__unableToScan1',
                     )}
                   />
 
@@ -114,7 +113,7 @@ export const AddAuthenticatorApp = withCardStateProvider((props: AddAuthenticato
                   textVariant='buttonLarge'
                   onClick={() => setDisplayFormat('uri')}
                   localizationKey={localizationKeys(
-                    'userProfile.mfaTOTPPage.authenticatorApp.buttonUnableToScan__nonPrimary',
+                    'taskSetupMfa.totpCode.addAuthenticatorApp.buttonUnableToScan__nonPrimary',
                   )}
                 />
               )}
@@ -125,7 +124,7 @@ export const AddAuthenticatorApp = withCardStateProvider((props: AddAuthenticato
                   textVariant='buttonLarge'
                   onClick={() => setDisplayFormat('qr')}
                   localizationKey={localizationKeys(
-                    'userProfile.mfaTOTPPage.authenticatorApp.buttonAbleToScan__nonPrimary',
+                    'taskSetupMfa.totpCode.addAuthenticatorApp.buttonAbleToScan__nonPrimary',
                   )}
                 />
               )}
@@ -139,7 +138,7 @@ export const AddAuthenticatorApp = withCardStateProvider((props: AddAuthenticato
                   block
                   onClick={onSuccess}
                   hasArrow
-                  localizationKey={localizationKeys('userProfile.formButtonPrimary__continue')}
+                  localizationKey={localizationKeys('taskSetupMfa.totpCode.addAuthenticatorApp.formButtonPrimary')}
                   elementDescriptor={descriptors.formButtonPrimary}
                 />
 
@@ -147,7 +146,7 @@ export const AddAuthenticatorApp = withCardStateProvider((props: AddAuthenticato
                   block
                   variant='ghost'
                   onClick={onReset}
-                  localizationKey={localizationKeys('userProfile.formButtonReset')}
+                  localizationKey={localizationKeys('taskSetupMfa.totpCode.addAuthenticatorApp.formButtonReset')}
                   elementDescriptor={descriptors.formButtonReset}
                 />
               </FormButtonContainer>
@@ -178,15 +177,16 @@ export const VerifyTOTP = withCardStateProvider((props: VerifyTOTPProps) => {
 
   return (
     <FormContainer
-      headerTitle={localizationKeys('userProfile.mfaTOTPPage.title')}
+      headerTitle={localizationKeys('taskSetupMfa.totpCode.verifyTotp.title')}
       headerTitleTextVariant='h2'
-      headerSubtitle={localizationKeys('userProfile.mfaTOTPPage.verifySubtitle')}
+      headerSubtitle={localizationKeys('taskSetupMfa.totpCode.verifyTotp.subtitle')}
+      badgeText={localizationKeys('taskSetupMfa.badge')}
     >
       <Col>
         <Form.OTPInput
           {...otp}
-          label={localizationKeys('userProfile.mfaTOTPPage.verifyTitle')}
-          description={localizationKeys('userProfile.mfaTOTPPage.verifySubtitle')}
+          label={localizationKeys('taskSetupMfa.totpCode.verifyTotp.formTitle')}
+          description={localizationKeys('taskSetupMfa.totpCode.verifyTotp.subtitle')}
         />
       </Col>
 
@@ -201,7 +201,7 @@ export const VerifyTOTP = withCardStateProvider((props: VerifyTOTPProps) => {
           isDisabled={otp.isLoading}
           hasArrow
           block
-          localizationKey={localizationKeys('userProfile.formButtonPrimary__continue')}
+          localizationKey={localizationKeys('taskSetupMfa.totpCode.verifyTotp.formButtonPrimary')}
           elementDescriptor={descriptors.formButtonPrimary}
         />
         <Button
@@ -209,7 +209,7 @@ export const VerifyTOTP = withCardStateProvider((props: VerifyTOTPProps) => {
           variant='ghost'
           block
           isDisabled={otp.isLoading}
-          localizationKey={localizationKeys('userProfile.formButtonReset')}
+          localizationKey={localizationKeys('taskSetupMfa.totpCode.verifyTotp.formButtonReset')}
           elementDescriptor={descriptors.formButtonReset}
         />
       </FormButtonContainer>
@@ -222,16 +222,17 @@ const SuccessScreen = (props: SuccessScreenProps) => {
 
   return (
     <SuccessPage
-      title={localizationKeys('taskSetupMfa.smsCode.success.title')}
-      subtitle={localizationKeys('taskSetupMfa.smsCode.success.message1')}
+      title={localizationKeys('taskSetupMfa.totpCode.success.title')}
+      subtitle={localizationKeys('taskSetupMfa.totpCode.success.message1')}
+      headerBadgeText={localizationKeys('taskSetupMfa.badge')}
       onFinish={onFinish}
       contents={
         <MfaBackupCodeList
           backupCodes={resourceRef.current?.backupCodes}
-          subtitle={localizationKeys('taskSetupMfa.smsCode.success.message2')}
+          subtitle={localizationKeys('taskSetupMfa.totpCode.success.message2')}
         />
       }
-      finishLabel={localizationKeys('taskSetupMfa.smsCode.success.finishButton')}
+      finishLabel={localizationKeys('taskSetupMfa.totpCode.success.finishButton')}
       finishButtonProps={{
         block: true,
         hasArrow: true,

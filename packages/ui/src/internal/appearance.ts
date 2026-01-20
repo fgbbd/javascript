@@ -359,6 +359,12 @@ export type ElementsConfig = {
   taskChooseOrganizationCreateOrganizationActionButton: WithOptions;
   taskChooseOrganizationPreviewButton: WithOptions;
 
+  taskSetupMfaMethodSelectionItem: WithOptions;
+  taskSetupMfaMethodSelectionItems: WithOptions;
+  taskSetupMfaPhoneSelectionItems: WithOptions;
+  taskSetupMfaPhoneSelectionItem: WithOptions;
+  taskSetupMfaPhoneSelectionAddPhoneAction: WithOptions;
+
   userAvatarBox: WithOptions;
   userAvatarImage: WithOptions;
 

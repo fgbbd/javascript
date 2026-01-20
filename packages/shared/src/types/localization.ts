@@ -1328,6 +1328,7 @@ export type __internal_LocalizationResource = {
     formButtonPrimary: LocalizationValue;
   };
   taskSetupMfa: {
+    badge: LocalizationValue;
     start: {
       title: LocalizationValue;
       subtitle: LocalizationValue;
@@ -1351,6 +1352,31 @@ export type __internal_LocalizationResource = {
       addPhone: {
         infoText: LocalizationValue;
         formButtonPrimary: LocalizationValue;
+      };
+      success: {
+        title: LocalizationValue;
+        message1: LocalizationValue;
+        message2: LocalizationValue;
+        finishButton: LocalizationValue;
+      };
+    };
+    totpCode: {
+      title: LocalizationValue;
+      addAuthenticatorApp: {
+        infoText__ableToScan: LocalizationValue;
+        infoText__unableToScan: LocalizationValue;
+        inputLabel__unableToScan1: LocalizationValue;
+        buttonUnableToScan__nonPrimary: LocalizationValue;
+        buttonAbleToScan__nonPrimary: LocalizationValue;
+        formButtonPrimary: LocalizationValue;
+        formButtonReset: LocalizationValue;
+      };
+      verifyTotp: {
+        title: LocalizationValue;
+        subtitle: LocalizationValue;
+        formTitle: LocalizationValue;
+        formButtonPrimary: LocalizationValue;
+        formButtonReset: LocalizationValue;
       };
       success: {
         title: LocalizationValue;
