@@ -1,20 +1,19 @@
 import type { VerificationStrategy } from '@clerk/shared/types';
-import { useEffect, useState } from 'react';
 
 import { Actions } from '@/elements/Actions';
 import { useCardState } from '@/elements/contexts';
 import { PreviewButton } from '@/elements/PreviewButton';
-import { ArrowRightIcon, AuthApp, Mobile } from '@/icons';
-import { useRouter } from '@/router';
-import { Col, Flex, Flow, Icon, localizationKeys, Text } from '@/ui/customizables';
+import { AuthApp, Mobile } from '@/icons';
+import { Col, Flex, Icon, localizationKeys, Text } from '@/ui/customizables';
 import { Card } from '@/ui/elements/Card';
 import { Header } from '@/ui/elements/Header';
 
-import { MFA_METHODS_TO_ROUTES_PATH } from './constants';
+import { MFA_METHODS_TO_STEP } from './constants';
 import { SharedFooterActionForSignOut } from './shared';
 
 type SetupMfaStartScreenProps = {
   availableMethods: VerificationStrategy[];
+  goToStep: (step: number) => void;
 };
 
 const getMethodIconAndLabel = (method: VerificationStrategy) => {
@@ -32,10 +31,8 @@ const getMethodIconAndLabel = (method: VerificationStrategy) => {
 };
 
 export const SetupMfaStartScreen = (props: SetupMfaStartScreenProps) => {
-  const { availableMethods } = props;
-  const { navigate } = useRouter();
+  const { availableMethods, goToStep } = props;
   const card = useCardState();
-  const [isLoading, setIsLoading] = useState<VerificationStrategy | null>(null);
 
   return (
     <Card.Root>
@@ -74,18 +71,12 @@ export const SetupMfaStartScreen = (props: SetupMfaStartScreenProps) => {
               }
               return (
                 <PreviewButton
-                  isLoading={isLoading === method}
                   hoverAsFocus
                   block
                   key={method}
                   onClick={() => {
-                    setIsLoading(method);
-                    void navigate(`./${MFA_METHODS_TO_ROUTES_PATH[method]}`).finally(() => {
-                      setIsLoading(null);
-                    });
-                    return;
+                    goToStep(MFA_METHODS_TO_STEP[method]);
                   }}
-                  icon={ArrowRightIcon}
                 >
                   <Flex sx={t => ({ gap: t.space.$2, alignItems: 'center' })}>
                     <Flex

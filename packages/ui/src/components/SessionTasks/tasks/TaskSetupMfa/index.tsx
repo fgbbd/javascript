@@ -3,15 +3,14 @@ import { useEffect, useMemo } from 'react';
 
 import { useSessionTasksContext, useTaskSetupMFAContext } from '@/contexts/components/SessionTasks';
 import { Flow } from '@/customizables';
-import { Route, Switch, useRouter } from '@/router';
 import { useEnvironment, withCoreSessionSwitchGuard } from '@/ui/contexts';
 import { withCardStateProvider } from '@/ui/elements/contexts';
 import { getSecondFactorsAvailableToAdd } from '@/ui/utils/mfa';
 
-import { MFA_METHODS_TO_ROUTES_PATH } from './constants';
 import { SetupMfaStartScreen } from './SetupMfaStartScreen';
 import { SmsCodeFlow } from './SmsCodeFlowScreen';
 import { TOTPCodeFlow } from './TOTPCodeFlowScreen';
+import { useWizard, Wizard } from '@/common';
 
 const TaskSetupMFAInternal = () => {
   const clerk = useClerk();
@@ -26,7 +25,8 @@ const TaskSetupMFAInternal = () => {
     () => (user ? getSecondFactorsAvailableToAdd(attributes, user) : []),
     [attributes, user],
   );
-  const { navigate } = useRouter();
+
+  const wizard = useWizard({ defaultStep: 0 });
   const { redirectUrlComplete } = useTaskSetupMFAContext();
   const { navigateOnSetActive } = useSessionTasksContext();
 
@@ -53,23 +53,29 @@ const TaskSetupMFAInternal = () => {
 
   return (
     <Flow.Root flow='taskSetupMfa'>
-      <Switch>
-        <Route index>
-          <Flow.Part part='methodSelectionMFA'>
-            <SetupMfaStartScreen availableMethods={secondFactorsAvailableToAdd} />
-          </Flow.Part>
-        </Route>
-        <Route path='phone-code'>
-          <Flow.Part part='phoneCode2Fa'>
-            <SmsCodeFlow onSuccess={handleSuccess} />
-          </Flow.Part>
-        </Route>
-        <Route path='totp'>
-          <Flow.Part part='totp2Fa'>
-            <TOTPCodeFlow onSuccess={handleSuccess} />
-          </Flow.Part>
-        </Route>
-      </Switch>
+      <Wizard
+        {...wizard.props}
+        animate={false}
+      >
+        <Flow.Part part='methodSelectionMFA'>
+          <SetupMfaStartScreen
+            availableMethods={secondFactorsAvailableToAdd}
+            goToStep={wizard.goToStep}
+          />
+        </Flow.Part>
+        <Flow.Part part='phoneCode2Fa'>
+          <SmsCodeFlow
+            onSuccess={handleSuccess}
+            goToStartStep={() => wizard.goToStep(0)}
+          />
+        </Flow.Part>
+        <Flow.Part part='totp2Fa'>
+          <TOTPCodeFlow
+            onSuccess={handleSuccess}
+            goToStartStep={() => wizard.goToStep(0)}
+          />
+        </Flow.Part>
+      </Wizard>
     </Flow.Root>
   );
 };

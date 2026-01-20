@@ -242,18 +242,14 @@ const SuccessScreen = (props: SuccessScreenProps) => {
 
 type TOTPCodeFlowProps = {
   onSuccess: () => void;
+  goToStartStep: () => void;
 };
 
 export const TOTPCodeFlow = (props: TOTPCodeFlowProps) => {
-  const { onSuccess } = props;
-  const { navigate } = useRouter();
+  const { onSuccess, goToStartStep } = props;
 
   const ref = useRef<TOTPResource>();
   const wizard = useWizard({ defaultStep: 0 });
-
-  const handleReset = () => {
-    void navigate(`../`);
-  };
 
   return (
     <Card.Root>
@@ -265,7 +261,7 @@ export const TOTPCodeFlow = (props: TOTPCodeFlowProps) => {
           {/* Step 0: Add new authenticator app (default if no available authenticator apps) */}
           <AddAuthenticatorApp
             onSuccess={() => wizard.goToStep(1)}
-            onReset={handleReset}
+            onReset={goToStartStep}
           />
           {/* Step 1: Verify TOTP */}
           <VerifyTOTP

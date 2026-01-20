@@ -335,20 +335,16 @@ const SmsCodeScreen = (props: SmsCodeScreenProps) => {
 
 type SmsCodeFlowProps = {
   onSuccess: () => void;
+  goToStartStep: () => void;
 };
 
 export const SmsCodeFlow = (props: SmsCodeFlowProps) => {
-  const { onSuccess } = props;
+  const { onSuccess, goToStartStep } = props;
   const { user } = useUser();
-  const { navigate } = useRouter();
 
   const ref = useRef<PhoneNumberResource>();
   const availablePhones = user?.phoneNumbers.filter(p => !p.reservedForSecondFactor) || [];
   const wizard = useWizard({ defaultStep: availablePhones.length > 0 ? 2 : 0 });
-
-  const handleReset = () => {
-    void navigate(`../`);
-  };
 
   return (
     <Card.Root>
@@ -361,7 +357,7 @@ export const SmsCodeFlow = (props: SmsCodeFlowProps) => {
           resourceRef={ref}
           onSuccess={wizard.nextStep}
           onUseExistingNumberClick={() => wizard.goToStep(2)}
-          onReset={() => (availablePhones.length > 0 ? wizard.goToStep(2) : handleReset())}
+          onReset={() => (availablePhones.length > 0 ? wizard.goToStep(2) : goToStartStep())}
         />
         {/* Step 1: Verify phone */}
         <MFAVerifyPhoneForSessionTasks
@@ -373,7 +369,7 @@ export const SmsCodeFlow = (props: SmsCodeFlowProps) => {
         <SmsCodeScreen
           availablePhones={availablePhones}
           onSuccess={wizard.nextStep}
-          onReset={handleReset}
+          onReset={goToStartStep}
           onAddPhoneClick={() => wizard.goToStep(0)}
           onUnverifiedPhoneClick={(phone: PhoneNumberResource) => {
             ref.current = phone;
