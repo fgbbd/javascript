@@ -4,12 +4,7 @@ import { createContext, useContext } from 'react';
 
 import { useRouter } from '@/ui/router';
 
-import type {
-  SessionTasksCtx,
-  TaskChooseOrganizationCtx,
-  TaskResetPasswordCtx,
-  TaskSetupMfaCtx as TaskSetupMFACtx,
-} from '../../types';
+import type { SessionTasksCtx, TaskChooseOrganizationCtx, TaskResetPasswordCtx, TaskSetupMFACtx } from '../../types';
 
 export const SessionTasksContext = createContext<SessionTasksCtx | null>(null);
 

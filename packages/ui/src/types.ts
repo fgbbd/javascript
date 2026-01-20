@@ -149,7 +149,7 @@ export type CheckoutCtx = __internal_CheckoutProps & {
 
 export type SessionTasksCtx = {
   redirectUrlComplete: string;
-  shouldAutoNavigateAway: MutableRefObject<boolean>;
+  shouldAutoNavigateAway?: MutableRefObject<boolean>;
 };
 
 export type TaskChooseOrganizationCtx = TaskChooseOrganizationProps & {

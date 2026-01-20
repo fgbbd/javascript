@@ -1,16 +1,17 @@
 import { useClerk, useSession, useUser } from '@clerk/shared/react';
 import { useEffect, useMemo } from 'react';
 
+import { useWizard, Wizard } from '@/common';
 import { useSessionTasksContext, useTaskSetupMFAContext } from '@/contexts/components/SessionTasks';
 import { Flow } from '@/customizables';
 import { useEnvironment, withCoreSessionSwitchGuard } from '@/ui/contexts';
 import { withCardStateProvider } from '@/ui/elements/contexts';
 import { getSecondFactorsAvailableToAdd } from '@/ui/utils/mfa';
 
+import { withTaskGuard } from '../shared';
 import { SetupMfaStartScreen } from './SetupMfaStartScreen';
 import { SmsCodeFlow } from './SmsCodeFlowScreen';
 import { TOTPCodeFlow } from './TOTPCodeFlowScreen';
-import { useWizard, Wizard } from '@/common';
 
 const TaskSetupMFAInternal = () => {
   const clerk = useClerk();
@@ -36,7 +37,9 @@ const TaskSetupMFAInternal = () => {
       navigate: async ({ session }) => {
         await navigateOnSetActive?.({ session, redirectUrlComplete });
 
-        ctx.shouldAutoNavigateAway.current = true;
+        if (ctx.shouldAutoNavigateAway) {
+          ctx.shouldAutoNavigateAway.current = true;
+        }
       },
     });
   };
@@ -46,7 +49,7 @@ const TaskSetupMFAInternal = () => {
   // as if backup codes are enabled, the user will be redirected without seeing the backup codes
   useEffect(() => {
     const currentTask = session?.currentTask;
-    if (currentTask && currentTask.key === 'setup-mfa') {
+    if (currentTask && currentTask.key === 'setup-mfa' && ctx.shouldAutoNavigateAway) {
       ctx.shouldAutoNavigateAway.current = false;
     }
   }, [session?.currentTask, ctx.shouldAutoNavigateAway]);
@@ -80,4 +83,6 @@ const TaskSetupMFAInternal = () => {
   );
 };
 
-export const TaskSetupMFA = withCoreSessionSwitchGuard(withCardStateProvider(TaskSetupMFAInternal));
+export const TaskSetupMFA = withCoreSessionSwitchGuard(
+  withTaskGuard(withCardStateProvider(TaskSetupMFAInternal), 'setup-mfa'),
+);
